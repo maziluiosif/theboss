@@ -173,8 +173,9 @@ export async function attempt<T>(work: () => Promise<T>): Promise<T | undefined>
 }
 
 export async function saveSettings(patch: Partial<Settings>): Promise<void> {
-  const settings = await attempt(() => window.boss.saveSettings(patch));
-  if (settings) set({ settings });
+  // Applies at once, because the next change or message can come before the file is written.
+  set({ settings: { ...get().settings, ...patch } });
+  await attempt(() => window.boss.saveSettings(patch));
 }
 
 export function togglePanel(panel: Panel): void {

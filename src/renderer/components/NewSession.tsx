@@ -32,7 +32,7 @@ export function NewSession({ menu, onMenu }: { menu: ComposerMenu; onMenu(menu: 
     if (project) window.boss.gitStatus(project).then(setStatus, () => {});
   }, [project]);
 
-  const onConfig = (patch: Partial<Config>) => void saveSettings({ last: { ...settings.last, ...patch } });
+  const onConfig = (patch: Partial<Config>) => void saveSettings({ last: { ...useStore.getState().settings.last, ...patch } });
   const ready = engines.some((engine) => engine.installed && engine.signedIn !== false);
 
   return (
@@ -53,7 +53,7 @@ export function NewSession({ menu, onMenu }: { menu: ComposerMenu; onMenu(menu: 
             <>
               <span className="branch"><GitBranch size={13} /> {status.branch}</span>
               <label className="worktree" title="Works in a separate copy on its own branch, so sessions don't get in each other's way">
-                <Toggle label="Use a worktree" checked={worktree} onChange={(on) => void saveSettings({ last: { ...settings.last, worktree: on } })} /> Worktree
+                <Toggle label="Use a worktree" checked={worktree} onChange={(on) => void saveSettings({ last: { ...useStore.getState().settings.last, worktree: on } })} /> Worktree
               </label>
             </>
           )}
