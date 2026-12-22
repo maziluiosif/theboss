@@ -210,6 +210,18 @@ test('reads the state of checks', () => {
   expect(git.checkState({ state: 'FAILURE' })).toBe('fail');
 });
 
+test('a terminal runs what is typed', async () => {
+  let output = '';
+  const terminals = new Terminals(({ data }) => (output += data ?? ''));
+  const id = await terminals.start(tmpdir(), 80, 24);
+  await vi.waitFor(() => expect(output).toMatch(/[$#%>] /), 20_000);
+  terminals.write(id, 'node -p 6*7+1000');
+  await vi.waitFor(() => expect(output).toContain('1000'), 20_000);
+  terminals.write(id, '\r');
+  await vi.waitFor(() => expect(output).toContain('1042'), 20_000);
+  terminals.dispose();
+});
+
 test('a terminal runs the command it is opened with', async () => {
   let output = '';
   const terminals = new Terminals(({ data }) => (output += data ?? ''));

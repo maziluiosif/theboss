@@ -40,9 +40,11 @@ export async function world(): Promise<World> {
     'wire_api = "responses"', 'requires_openai_auth = false', `[projects.${JSON.stringify(project)}]`, 'trust_level = "trusted"', '[windows]', 'sandbox = "unelevated"', '',
   ].join('\n'));
 
-  const keep = [process.platform === 'win32' ? 'Path' : 'PATH', 'LANG', 'DISPLAY', 'XAUTHORITY', 'SystemRoot', 'ComSpec', 'TEMP', 'TMP', 'PATHEXT', 'APPDATA', 'LOCALAPPDATA', 'XDG_RUNTIME_DIR'];
+  const windows = process.platform === 'win32';
+  // PowerShell needs most of what Windows sets. Elsewhere a few variables are enough.
+  const keep = windows ? Object.keys(process.env) : ['PATH', 'LANG', 'DISPLAY', 'XAUTHORITY', 'XDG_RUNTIME_DIR'];
   const env = Object.fromEntries(keep.flatMap((name) => (process.env[name] ? [[name, process.env[name]!]] : [])));
-  const path = keep[0];
+  const path = keep.find((name) => name.toUpperCase() === 'PATH')!;
   env[path] = [bin, env[path]].join(delimiter);
   Object.assign(env, {
     HOME: home, USERPROFILE: home, CODEX_HOME: join(home, '.codex'), CLAUDE_CONFIG_DIR: join(home, '.claude'), SHELL: '/bin/bash',
