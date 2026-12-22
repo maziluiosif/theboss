@@ -16,6 +16,8 @@ type Json = Record<string, unknown>;
 
 /** Agent Client Protocol: the interface that Google supports for other user interfaces. */
 const PROTOCOL_VERSION = 1;
+/** For calls that the start of the app waits for. */
+const START_TIMEOUT = 15_000;
 const AUTH_REQUIRED = -32000;
 const SIGN_IN = 'Antigravity is not signed in. Open Settings › Engines to sign in.';
 
@@ -374,6 +376,9 @@ export class AntigravityEngine implements Engine {
         fs: { readTextFile: false, writeTextFile: false }, terminal: false,
         session: { notices: {} }, plan: {}, elicitation: { form: {} },
       },
+    }, START_TIMEOUT).catch((error: unknown) => {
+      rpc.kill();
+      throw error;
     });
     return { rpc, capabilities: agentCapabilities ?? {} };
   }
@@ -392,9 +397,9 @@ export class AntigravityEngine implements Engine {
     try {
       const { rpc, capabilities } = await this.server(false);
       let opened: SessionOpened;
-      if (capabilities.sessionCapabilities?.options) opened = await rpc.request('session/options', { cwd: homedir() });
+      if (capabilities.sessionCapabilities?.options) opened = await rpc.request('session/options', { cwd: homedir() }, START_TIMEOUT);
       else {
-        opened = await rpc.request('session/new', { cwd: homedir(), mcpServers: [] });
+        opened = await rpc.request('session/new', { cwd: homedir(), mcpServers: [] }, START_TIMEOUT);
         const drop = capabilities.sessionCapabilities?.delete ? 'session/delete' : 'session/close';
         rpc.request(drop, { sessionId: opened.sessionId }).catch(() => {});
       }
@@ -426,7 +431,7 @@ export class AntigravityEngine implements Engine {
     const { rpc, capabilities } = await this.server(false);
     if (!capabilities.sessionCapabilities?.list) return [];
     const { sessions } = await rpc.request<{ sessions: { sessionId: string; title?: string | null; cwd: string; updatedAt?: string | null }[] }>(
-      'session/list', { cwd },
+      'session/list', { cwd }, START_TIMEOUT,
     );
     return sessions.map((session) => ({
       engine: 'antigravity', id: session.sessionId, title: session.title ?? 'Untitled', cwd: session.cwd,

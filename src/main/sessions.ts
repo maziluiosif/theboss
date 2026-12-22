@@ -356,7 +356,8 @@ export class SessionManager {
     if (!live.meta.worktree) return { removed: true, dirty: false };
     this.close(live);
     const result = await git.removeWorktree(live.meta.project, live.meta.worktree.path, force);
-    if (result.removed) this.meta(live, { worktree: undefined, cwd: live.meta.project });
+    // The engines keep their conversations by folder, so the next message starts a new one with the transcript.
+    if (result.removed) this.meta(live, { worktree: undefined, cwd: live.meta.project, native: {}, seen: {} });
     return result;
   }
 

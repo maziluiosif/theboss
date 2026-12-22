@@ -62,12 +62,17 @@ export class RpcProcess {
     return !this.closed;
   }
 
-  request<T = Json>(method: string, params: unknown): Promise<T> {
+  /** Without a timeout it waits for as long as it takes, as a turn can last for hours. */
+  request<T = Json>(method: string, params: unknown, timeout?: number): Promise<T> {
     if (this.closed) return Promise.reject(new Error('The engine process is not running'));
     const id = this.next++;
     return new Promise<T>((resolve, reject) => {
       this.pending.set(id, { resolve, reject });
       this.write({ id, method, params });
+      if (!timeout) return;
+      setTimeout(() => {
+        if (this.pending.delete(id)) reject(new Error(`No answer to ${method} in ${timeout / 1000} seconds`));
+      }, timeout).unref();
     });
   }
 

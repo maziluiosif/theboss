@@ -7,6 +7,7 @@ import type { Item } from '../../src/shared/types';
 import { modelName } from '../../src/main/engines/claude';
 import { translate, unwrapCommand } from '../../src/main/engines/codex';
 import { formContent, formQuestions } from '../../src/main/engines/elicitation';
+import { RpcProcess } from '../../src/main/engines/rpc';
 import { shimTarget } from '../../src/main/env';
 import { score, writeText } from '../../src/main/files';
 import * as git from '../../src/main/git';
@@ -205,4 +206,13 @@ test('reads the state of checks', () => {
   expect(git.checkState({ status: 'COMPLETED', conclusion: 'SUCCESS' })).toBe('pass');
   expect(git.checkState({ status: 'IN_PROGRESS', conclusion: '' })).toBe('pending');
   expect(git.checkState({ state: 'FAILURE' })).toBe('fail');
+});
+
+test('gives up on an engine that does not answer', async () => {
+  const rpc = new RpcProcess({
+    file: process.execPath, args: ['-e', 'setInterval(() => {}, 1000)'], env: process.env, header: true,
+    onNotification() {}, onRequest: async () => ({}), onExit() {},
+  });
+  await expect(rpc.request('initialize', {}, 100)).rejects.toThrow('No answer to initialize');
+  rpc.kill();
 });

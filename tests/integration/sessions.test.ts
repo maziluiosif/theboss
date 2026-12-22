@@ -113,3 +113,13 @@ test('sessions of the command-line tools can be continued', async () => {
     expect(items.some((item) => item.type === 'assistant'), engine).toBe(true);
   }
 }, 60_000);
+
+test('goes on in the project after its worktree is removed', async () => {
+  const id = await start('claude', 'Hi', { worktree: true });
+  await settled(id);
+  expect(await manager.removeWorktree(id, true)).toEqual({ removed: true, dirty: false });
+  await manager.send(id, 'And now?', []);
+  await settled(id);
+  expect(details.get(id)!.meta).toMatchObject({ status: 'idle', cwd: here.project });
+  expect(said(id)).toContain('I have read the earlier conversation');
+});

@@ -446,7 +446,7 @@ export class CodexEngine implements Engine {
     await server.request('initialize', {
       clientInfo: { name: 'the_boss', title: 'The Boss', version: '0.1.0' },
       capabilities: { experimentalApi: true, requestAttestation: false },
-    });
+    }, 15_000);
     server.notify('initialized');
     this.running = server;
     return server;
@@ -467,12 +467,12 @@ export class CodexEngine implements Engine {
       const server = await this.server();
       const { account, requiresOpenaiAuth } = await server.request<{
         account: { type: string; email?: string } | null; requiresOpenaiAuth: boolean;
-      }>('account/read', {});
+      }>('account/read', {}, 15_000);
       status.signedIn = account !== null || !requiresOpenaiAuth;
       status.account = account?.email ?? (account?.type === 'apiKey' ? 'API key' : undefined);
       let cursor: string | null = null;
       do {
-        const page: { data: CodexModel[]; nextCursor: string | null } = await server.request('model/list', { cursor });
+        const page: { data: CodexModel[]; nextCursor: string | null } = await server.request('model/list', { cursor }, 15_000);
         status.models.push(...page.data.filter((model) => !model.hidden).map((model): ModelOption => ({
           engine: 'codex', id: model.model, name: model.displayName, description: model.description,
           efforts: model.supportedReasoningEfforts.map((effort) => effort.reasoningEffort),
