@@ -1,7 +1,7 @@
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { join, resolve } from 'node:path';
 import { beforeEach, describe, expect, test } from 'vitest';
 import type { Item } from '../../src/shared/types';
 import { modelName } from '../../src/main/engines/claude';
@@ -16,8 +16,8 @@ import { inside } from '../../src/main/paths';
 
 test('finds the program behind an npm shim', () => {
   const shim = '@ECHO off\r\nIF EXIST "%dp0%\\node.exe" (\r\n  SET "_prog=%dp0%\\node.exe"\r\n)\r\nendLocal & "%_prog%"  "%dp0%\\node_modules\\@openai\\codex\\bin\\codex.js" %*';
-  expect(shimTarget(shim, '/npm')).toBe('/npm/node_modules/@openai/codex/bin/codex.js');
-  expect(shimTarget('"%dp0%\\node_modules\\@anthropic-ai\\claude-code\\bin\\claude.exe"   %*', '/npm')).toBe('/npm/node_modules/@anthropic-ai/claude-code/bin/claude.exe');
+  expect(shimTarget(shim, '/npm')).toBe(resolve('/npm/node_modules/@openai/codex/bin/codex.js'));
+  expect(shimTarget('"%dp0%\\node_modules\\@anthropic-ai\\claude-code\\bin\\claude.exe"   %*', '/npm')).toBe(resolve('/npm/node_modules/@anthropic-ai/claude-code/bin/claude.exe'));
   expect(shimTarget('echo hi', '/npm')).toBeNull();
 });
 
@@ -46,6 +46,7 @@ describe('Codex items', () => {
     expect(unwrapCommand(`/bin/zsh -lc 'npm test'`)).toBe('npm test');
     expect(unwrapCommand(`bash -lc "echo \\"hi\\""`)).toBe('echo "hi"');
     expect(unwrapCommand('/bin/bash -c ls')).toBe('ls');
+    expect(unwrapCommand(`"C:\\\\Program Files\\\\PowerShell\\\\7\\\\pwsh.exe" -Command 'npm test'`)).toBe('npm test');
     expect(unwrapCommand('ls -la')).toBe('ls -la');
   });
 
@@ -88,7 +89,7 @@ describe('git', () => {
 
   beforeEach(() => {
     process.env.THE_BOSS_PLAIN_ENV = '1';
-    repo = realpathSync(mkdtempSync(join(tmpdir(), 'the-boss-git-')));
+    repo = realpathSync.native(mkdtempSync(join(tmpdir(), 'the-boss-git-')));
     run('init', '-q', '-b', 'main');
     run('config', 'user.name', 'Test');
     run('config', 'user.email', 'test@example.com');

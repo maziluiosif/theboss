@@ -32,7 +32,12 @@ jobs:
       - run: npm test
       # Ubuntu does not let Chromium use its sandbox without this.
       - run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+      # Otherwise the first tests all download it at the same time.
+      - run: npx install-electron
       - run: xvfb-run -a npm run test:e2e
+      - name: Show the window of failed tests
+        if: failure()
+        run: cat test-results/*/error-context.md
 
   app:
     strategy:
@@ -69,3 +74,7 @@ jobs:
         run: npx playwright test
         env:
           THE_BOSS_APP: ${{ github.workspace }}/${{ matrix.app }}
+      - name: Show the window of failed tests
+        if: failure()
+        shell: bash
+        run: cat test-results/*/error-context.md

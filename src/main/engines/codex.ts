@@ -42,10 +42,13 @@ export function codexPolicy(mode: PermissionMode, cwd: string) {
   }
 }
 
+const SHELL = /^(?:(?:\S*\/)?(?:ba|z|da)?sh -l?c|(?:"[^"]*(?:pwsh|powershell)(?:\.exe)?"|\S*(?:pwsh|powershell)(?:\.exe)?)(?: -NoProfile)? -Command) /i;
+
 /** Codex reports commands with the shell that runs them; people only want to see their own part. */
 export function unwrapCommand(command: string): string {
-  const match = /^(?:\S*\/)?(?:ba|z|da)?sh -l?c (['"])([\s\S]*)\1$/.exec(command);
-  if (!match) return command.replace(/^(?:\S*\/)?(?:ba|z|da)?sh -l?c /, '');
+  const inner = command.replace(SHELL, '');
+  const match = inner === command ? null : /^(['"])([\s\S]*)\1$/.exec(inner);
+  if (!match) return inner;
   return match[1] === "'" ? match[2].replaceAll(`'\\''`, "'").replaceAll(`'"'"'`, "'") : match[2].replace(/\\(["\\$`])/g, '$1');
 }
 

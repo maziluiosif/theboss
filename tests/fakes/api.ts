@@ -23,6 +23,12 @@ function sse(response: ServerResponse, type: string, data: Json): void {
   response.write(`event: ${type}\ndata: ${JSON.stringify({ type, ...data })}\n\n`);
 }
 
+/** All text in a request, without the escapes of JSON, which double every backslash of a Windows path. */
+function strings(value: unknown): string[] {
+  if (typeof value === 'string') return [value];
+  return value && typeof value === 'object' ? Object.values(value).flatMap(strings) : [];
+}
+
 function wordIn(text: string): string | undefined {
   return [...text.matchAll(/\[(write|run|ask|plan|slow)\]/g)].at(-1)?.[1];
 }
@@ -48,7 +54,8 @@ async function anthropic(body: Json, response: ServerResponse): Promise<void> {
   const tools = ((body.tools as { name: string }[]) ?? []).map((tool) => tool.name);
   // Claude Code wants the plan in a file of its choice before it shows it.
   const everything = JSON.stringify(messages);
-  const planFile = /[^"\s]+[\\/]plans[\\/][\w-]+\.md/.exec(everything)?.[0];
+  const readable = strings([body.system, messages]).join('\n');
+  const planFile = /[^"'`\s]+[\\/]plans[\\/][\w-]+\.md/.exec(readable)?.[0];
   const planning = texts.some((entry) => wordIn(entry) === 'plan') && !everything.includes('"ExitPlanMode"');
   const planned = planning && everything.includes('"name":"Write"');
   const word = !tools.length ? undefined : planning ? 'plan' : done ? undefined : wordIn(text);
@@ -75,7 +82,7 @@ async function anthropic(body: Json, response: ServerResponse): Promise<void> {
     sse(response, 'content_block_delta', { index, delta: { type: 'input_json_delta', partial_json: JSON.stringify(input) } });
     sse(response, 'content_block_stop', { index: index++ });
   };
-  const cwd = /working directory: ([^\n]+)/i.exec(JSON.stringify(body.system).replaceAll('\\n', '\n') + texts.join('\n'))?.[1]?.trim() ?? '.';
+  const cwd = /working directory: ([^\n]+)/i.exec(readable)?.[1]?.trim() ?? '.';
   if (word === 'write') use('Write', { file_path: `${cwd}/hello.txt`, content: 'hello\nworld\n' });
   else if (word === 'run') use('Bash', { command: 'touch ran.txt && echo it-ran', description: 'Create a file' });
   else if (word === 'ask') {

@@ -387,7 +387,8 @@ input[type='checkbox'] { accent-color: var(--accent); margin: 0; }
 .setting { display: flex; justify-content: space-between; align-items: center; gap: 24px; padding: 11px 0; }
 .setting b, .engine b { font-weight: 500; }
 .setting small { display: block; }
-.column-setting { display: grid; gap: 8px; }
+.column-setting textarea { width: 100%; }
+.column-setting { display: grid; gap: 8px; justify-content: stretch; align-items: stretch; }
 .setting-head { display: flex; gap: 20px; align-items: start; justify-content: space-between; margin-bottom: 8px; }
 .engine { padding: 14px 0; border-top: 1px solid var(--line); display: grid; gap: 7px; }
 .engine header { display: flex; gap: 9px; align-items: center; }

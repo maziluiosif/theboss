@@ -14,7 +14,7 @@ export interface World {
 /** A home folder, a git project and engine settings that all point at the fake services. */
 export async function world(): Promise<World> {
   const api = await fakeApi();
-  const root = realpathSync(mkdtempSync(join(tmpdir(), 'the-boss-test-')));
+  const root = realpathSync.native(mkdtempSync(join(tmpdir(), 'the-boss-test-')));
   const home = join(root, 'home');
   const project = join(root, 'demo-app');
   const bin = join(root, 'bin');
@@ -40,9 +40,9 @@ export async function world(): Promise<World> {
     'wire_api = "responses"', 'requires_openai_auth = false', `[projects.${JSON.stringify(project)}]`, 'trust_level = "trusted"', '',
   ].join('\n'));
 
-  const keep = ['PATH', 'Path', 'LANG', 'DISPLAY', 'XAUTHORITY', 'SystemRoot', 'ComSpec', 'TEMP', 'TMP', 'PATHEXT', 'APPDATA', 'LOCALAPPDATA', 'XDG_RUNTIME_DIR'];
+  const keep = [process.platform === 'win32' ? 'Path' : 'PATH', 'LANG', 'DISPLAY', 'XAUTHORITY', 'SystemRoot', 'ComSpec', 'TEMP', 'TMP', 'PATHEXT', 'APPDATA', 'LOCALAPPDATA', 'XDG_RUNTIME_DIR'];
   const env = Object.fromEntries(keep.flatMap((name) => (process.env[name] ? [[name, process.env[name]!]] : [])));
-  const path = env.PATH ? 'PATH' : 'Path';
+  const path = keep[0];
   env[path] = [bin, env[path]].join(delimiter);
   Object.assign(env, {
     HOME: home, USERPROFILE: home, CODEX_HOME: join(home, '.codex'), CLAUDE_CONFIG_DIR: join(home, '.claude'), SHELL: '/bin/bash',
