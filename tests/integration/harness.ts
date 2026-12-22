@@ -47,9 +47,10 @@ export function harness(): void {
 
 export const start = async (engine: EngineId, text: string, extra: object = {}) =>
   (await manager.create({ project: here.project, engine, mode: 'ask', text, attachments: [], ...extra })).id;
-export const settled = (id: string) => waitUntil(() => ['idle', 'error'].includes(details.get(id)!.meta.status), TIMEOUT, () => JSON.stringify(details.get(id)?.items, null, 1));
+const report = (id: string) => JSON.stringify([details.get(id)?.items, details.get(id)?.prompts, details.get(id)?.meta.status], null, 1);
+export const settled = (id: string) => waitUntil(() => ['idle', 'error'].includes(details.get(id)!.meta.status), TIMEOUT, () => report(id));
 export const promptOf = async (id: string): Promise<Prompt> => {
-  await waitUntil(() => details.get(id)!.prompts.length > 0 || details.get(id)!.meta.status === 'error', TIMEOUT, () => JSON.stringify(details.get(id)?.items, null, 1));
+  await waitUntil(() => details.get(id)!.prompts.length > 0 || details.get(id)!.meta.status === 'error', TIMEOUT, () => report(id));
   return details.get(id)!.prompts[0];
 };
 export const said = (id: string) => details.get(id)!.items.filter((item) => item.type === 'assistant').map((item) => item.text).join('\n');

@@ -37,7 +37,7 @@ export async function world(): Promise<World> {
   }
   writeFileSync(join(home, '.codex/config.toml'), [
     'model = "gpt-5.5"', 'model_provider = "fake"', '[model_providers.fake]', 'name = "Fake"', `base_url = "${api.url}/v1"`,
-    'wire_api = "responses"', 'requires_openai_auth = false', `[projects.${JSON.stringify(project)}]`, 'trust_level = "trusted"', '',
+    'wire_api = "responses"', 'requires_openai_auth = false', `[projects.${JSON.stringify(project)}]`, 'trust_level = "trusted"', '[windows]', 'sandbox = "unelevated"', '',
   ].join('\n'));
 
   const keep = [process.platform === 'win32' ? 'Path' : 'PATH', 'LANG', 'DISPLAY', 'XAUTHORITY', 'SystemRoot', 'ComSpec', 'TEMP', 'TMP', 'PATHEXT', 'APPDATA', 'LOCALAPPDATA', 'XDG_RUNTIME_DIR'];

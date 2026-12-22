@@ -42,6 +42,8 @@ export interface EngineStatus {
   signedIn: boolean | null;
   account?: string;
   error?: string;
+  /** Something the user can set up to make it work better. */
+  hint?: string;
   models: ModelOption[];
 }
 

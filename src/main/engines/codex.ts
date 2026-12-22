@@ -473,6 +473,12 @@ export class CodexEngine implements Engine {
       }>('account/read', {}, 15_000);
       status.signedIn = account !== null || !requiresOpenaiAuth;
       status.account = account?.email ?? (account?.type === 'apiKey' ? 'API key' : undefined);
+      if (process.platform === 'win32') {
+        const { status: sandbox } = await server.request<{ status: string }>('windowsSandbox/readiness', undefined, 15_000);
+        if (sandbox === 'notConfigured') {
+          status.hint = 'The Windows sandbox of Codex is not set up, so Codex can ask before each change even when edits are accepted. Run codex once in a terminal to set it up.';
+        }
+      }
       let cursor: string | null = null;
       do {
         const page: { data: CodexModel[]; nextCursor: string | null } = await server.request('model/list', { cursor }, 15_000);

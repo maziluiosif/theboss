@@ -109,6 +109,7 @@ function EngineCard({ engine, onRun, children }: { engine: EngineStatus; onRun(c
       </header>
       <small>{[engine.version && `Version ${engine.version}`, engine.account, engine.models.length && `${engine.models.length} models`, engine.path].filter(Boolean).join(' · ')}</small>
       {engine.error && <div className="notice error">{engine.error}</div>}
+      {engine.hint && <div className="notice">{engine.hint}</div>}
       <label>Program path<input value={path} placeholder="Found automatically" onChange={(event) => setPath(event.target.value)} onBlur={() => {
         if (path.trim() === (paths[engine.id] ?? '')) return;
         void saveSettings({ paths: { ...paths, [engine.id]: path.trim() } }).then(() => loadEngines(true));
