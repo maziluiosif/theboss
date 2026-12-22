@@ -122,4 +122,4 @@ test('goes on in the project after its worktree is removed', async () => {
   await settled(id);
   expect(details.get(id)!.meta).toMatchObject({ status: 'idle', cwd: here.project });
   expect(said(id)).toContain('I have read the earlier conversation');
-});
+}, 60_000);

@@ -201,7 +201,13 @@ async function copyIncluded(root: string, target: string): Promise<void> {
 export async function removeWorktree(project: string, path: string, force: boolean) {
   const exists = await stat(path).catch(() => null);
   if (exists && !force && (await git(path, ['status', '--porcelain'])).trim()) return { removed: false, dirty: true };
-  if (exists) await git(project, ['worktree', 'remove', '--force', path]);
+  if (exists) {
+    await git(project, ['worktree', 'remove', '--force', path]).catch(async (error: unknown) => {
+      if (process.platform !== 'win32') throw error;
+      // Windows keeps the folder of a program that is still closing.
+      await rm(path, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
+    });
+  }
   await git(project, ['worktree', 'prune']);
   return { removed: true, dirty: false };
 }
