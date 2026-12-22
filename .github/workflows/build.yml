@@ -61,7 +61,9 @@ jobs:
       - run: npm ci
       - run: npm install -g ${{ env.TOOLS }}
       - run: npm test
+      # Goes on after a failed test, to show everything that is wrong in one run.
       - run: npm run dist -- ${{ matrix.args }}
+        if: ${{ !cancelled() }}
       - uses: actions/upload-artifact@v7
         with:
           name: The Boss for ${{ runner.os }}
@@ -70,6 +72,7 @@ jobs:
             release/*.exe
           if-no-files-found: error
       - name: Test the packaged app
+        if: ${{ !cancelled() }}
         run: npx playwright test
         env:
           THE_BOSS_APP: ${{ github.workspace }}/${{ matrix.app }}
