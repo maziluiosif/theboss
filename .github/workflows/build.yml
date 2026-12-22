@@ -67,7 +67,6 @@ jobs:
           name: The Boss for ${{ runner.os }}
           path: |
             release/*.dmg
-            release/*.zip
             release/*.exe
           if-no-files-found: error
       - name: Test the packaged app

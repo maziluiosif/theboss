@@ -12,7 +12,7 @@ test('runs a task: asks for permission, shows the change, takes a review comment
   await prompt.getByRole('button', { name: 'Allow once' }).click();
   await expect(page.getByText(done)).toBeVisible();
 
-  await page.keyboard.press('Control+Shift+D');
+  await page.keyboard.press('ControlOrMeta+Shift+D');
   const panel = page.getByRole('complementary', { name: 'Changes' });
   await panel.getByTitle('hello.txt', { exact: true }).click();
   await expect(panel.locator('.diff-line.add')).toHaveCount(2);
@@ -135,9 +135,9 @@ test('has a terminal, a file editor and a browser', async ({ boss: { page, world
   await panel.getByRole('button', { name: 'Files', exact: true }).click();
   await panel.getByRole('button', { name: 'README.md' }).click();
   await panel.locator('.cm-content').click();
-  await page.keyboard.press('Control+End');
+  await page.keyboard.press('ControlOrMeta+End');
   await page.keyboard.type('More text');
-  await page.keyboard.press('Control+s');
+  await page.keyboard.press('ControlOrMeta+s');
   await expect(page.getByText('Saved')).toBeVisible();
   expect(readFileSync(`${world.project}/README.md`, 'utf8')).toContain('More text');
 
@@ -152,7 +152,7 @@ test('a side chat stays out of the session', async ({ boss: { page } }) => {
   await message(page).fill('Main topic');
   await page.keyboard.press('Enter');
   await expect(page.getByText(done)).toBeVisible();
-  await page.keyboard.press('Control+;');
+  await page.keyboard.press('ControlOrMeta+;');
   await page.getByLabel('Side question').fill('What was that?');
   await page.keyboard.press('Enter');
   const side = page.getByRole('complementary', { name: 'Side chat' });
@@ -175,7 +175,7 @@ test('keeps sessions after a restart, and can rename, search, archive and delete
   await expect(page.locator('.session')).toContainText('Better name');
 
   page = await boss.restart();
-  await page.keyboard.press('Control+k');
+  await page.keyboard.press('ControlOrMeta+k');
   await page.getByLabel('Search sessions and actions').fill('better');
   await page.keyboard.press('Enter');
   await expect(page.getByText('Hello from the fake model')).toBeVisible();
@@ -202,7 +202,7 @@ test('continues a conversation from a command-line tool', async ({ boss: { page 
 });
 
 test('settings show the engines and change the theme', async ({ boss: { page } }) => {
-  await page.keyboard.press('Control+,');
+  await page.keyboard.press('ControlOrMeta+,');
   await page.getByLabel('Theme').selectOption('dark');
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
   await page.getByRole('dialog').getByRole('button', { name: 'Engines' }).click();
