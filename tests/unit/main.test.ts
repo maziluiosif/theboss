@@ -2,7 +2,7 @@ import { execFileSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
-import { beforeEach, describe, expect, test } from 'vitest';
+import { beforeEach, describe, expect, test, vi } from 'vitest';
 import type { Item } from '../../src/shared/types';
 import { modelName } from '../../src/main/engines/claude';
 import { translate, unwrapCommand } from '../../src/main/engines/codex';
@@ -13,6 +13,7 @@ import { score, writeText } from '../../src/main/files';
 import * as git from '../../src/main/git';
 import { transcript } from '../../src/main/handoff';
 import { inside } from '../../src/main/paths';
+import { Terminals } from '../../src/main/terminal';
 
 test('finds the program behind an npm shim', () => {
   const shim = '@ECHO off\r\nIF EXIST "%dp0%\\node.exe" (\r\n  SET "_prog=%dp0%\\node.exe"\r\n)\r\nendLocal & "%_prog%"  "%dp0%\\node_modules\\@openai\\codex\\bin\\codex.js" %*';
@@ -207,6 +208,14 @@ test('reads the state of checks', () => {
   expect(git.checkState({ status: 'COMPLETED', conclusion: 'SUCCESS' })).toBe('pass');
   expect(git.checkState({ status: 'IN_PROGRESS', conclusion: '' })).toBe('pending');
   expect(git.checkState({ state: 'FAILURE' })).toBe('fail');
+});
+
+test('a terminal runs the command it is opened with', async () => {
+  let output = '';
+  const terminals = new Terminals(({ data }) => (output += data ?? ''));
+  await terminals.start(tmpdir(), 80, 24, 'node -p 6*7+1000');
+  await vi.waitFor(() => expect(output).toContain('1042'), 20_000);
+  terminals.dispose();
 });
 
 test('gives up on an engine that does not answer', async () => {

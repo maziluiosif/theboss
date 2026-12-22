@@ -125,7 +125,7 @@ test('has a terminal, a file editor and a browser', async ({ boss: { page, world
   const { readFileSync } = await import('node:fs');
   await page.keyboard.press('Control+`');
   await page.locator('.term .xterm-helper-textarea').waitFor({ state: 'attached' });
-  await page.waitForTimeout(500);
+  await expect(page.locator('.term .xterm-rows')).toContainText(/[$#%>]/);
   await page.keyboard.type('echo term-$((40+2)); pwd\n');
   await expect(page.locator('.term')).toContainText('term-42');
   await expect(page.locator('.term')).toContainText('demo-app');

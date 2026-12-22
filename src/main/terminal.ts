@@ -13,7 +13,9 @@ export class Terminals {
     const windows = process.platform === 'win32';
     const shell = windows ? 'powershell.exe' : env.SHELL || '/bin/sh';
     const id = randomUUID();
-    const pty = spawn(shell, windows ? [] : ['-l'], {
+    // PowerShell does not run what is typed before its prompt is there, so it gets the command as an argument.
+    const args = !windows ? ['-l'] : command ? ['-NoExit', '-Command', command] : [];
+    const pty = spawn(shell, args, {
       name: 'xterm-256color', cols, rows, cwd, env: { ...env, TERM_PROGRAM: 'the-boss' } as Record<string, string>,
     });
     this.open.set(id, pty);
@@ -22,7 +24,7 @@ export class Terminals {
       this.open.delete(id);
       this.emit({ id, exit: exitCode });
     });
-    if (command) pty.write(`${command}\r`);
+    if (command && !windows) pty.write(`${command}\r`);
     return id;
   }
 
