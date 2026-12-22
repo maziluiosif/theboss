@@ -13,6 +13,9 @@ export interface App {
   restart(): Promise<Page>;
 }
 
+/** Set to test a packaged app in place of the build in out/. */
+const packaged = process.env.THE_BOSS_APP;
+
 export const test = base.extend<{ boss: App; settings: Partial<Settings> }>({
   settings: [{}, { option: true }],
   boss: async ({ settings }, use) => {
@@ -24,7 +27,8 @@ export const test = base.extend<{ boss: App; settings: Partial<Settings> }>({
     }));
     const launch = () => _electron.launch({
       // Chromium's own sandbox does not start for the root user, which containers run as.
-      args: ['.', ...(process.getuid?.() === 0 ? ['--no-sandbox'] : [])],
+      args: [...(packaged ? [] : ['.']), ...(process.getuid?.() === 0 ? ['--no-sandbox'] : []), '--use-mock-keychain'],
+      executablePath: packaged,
       env: { ...here.env, THE_BOSS_DATA: data },
     });
     const boss = { world: here } as App;

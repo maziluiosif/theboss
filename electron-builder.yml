@@ -1,0 +1,30 @@
+appId: com.maziluiosif.theboss
+productName: The Boss
+artifactName: The-Boss-${version}-${os}-${arch}.${ext}
+directories:
+  output: release
+files:
+  - out/**
+  - package.json
+  # The app starts the Claude Code that is installed on the computer, not the copy that comes with the SDK.
+  - '!node_modules/@anthropic-ai/claude-agent-sdk-*/**'
+  - '!node_modules/node-pty/{deps,src,third_party,scripts,node-addon-api}/**'
+  - '!node_modules/node-pty/**/*.pdb'
+asarUnpack:
+  - node_modules/node-pty/**
+# node-pty brings builds that work in every version of Electron.
+npmRebuild: false
+publish: null
+mac:
+  category: public.app-category.developer-tools
+  target: [dmg, zip]
+  # Signed only for this computer: there is no Apple developer account behind it.
+  identity: '-'
+  hardenedRuntime: false
+win:
+  target: [nsis]
+nsis:
+  oneClick: true
+linux:
+  category: Development
+  target: [AppImage]

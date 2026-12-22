@@ -1,0 +1,71 @@
+name: Build
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # The tests run the real tools against a fake API, so they need no account.
+  TOOLS: '@anthropic-ai/claude-code@2.1.356 @openai/codex@0.179.0'
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm install -g $TOOLS
+      - run: npm run typecheck
+      - run: npm test
+      # Ubuntu does not let Chromium use its sandbox without this.
+      - run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+      - run: xvfb-run -a npm run test:e2e
+
+  app:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-latest
+            args: --mac --arm64 --x64
+            app: release/mac-arm64/The Boss.app/Contents/MacOS/The Boss
+          - os: windows-latest
+            args: --win --x64
+            app: release\win-unpacked\The Boss.exe
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm install -g ${{ env.TOOLS }}
+      - run: npm test
+      - run: npm run dist -- ${{ matrix.args }}
+      - uses: actions/upload-artifact@v7
+        with:
+          name: The Boss for ${{ runner.os }}
+          path: |
+            release/*.dmg
+            release/*.zip
+            release/*.exe
+          if-no-files-found: error
+      - name: Test the packaged app
+        run: npx playwright test
+        env:
+          THE_BOSS_APP: ${{ github.workspace }}/${{ matrix.app }}
