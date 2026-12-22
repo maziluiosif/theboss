@@ -126,7 +126,9 @@ test('has a terminal, a file editor and a browser', async ({ boss: { page, world
   await page.keyboard.press('Control+`');
   await page.locator('.term .xterm-helper-textarea').waitFor({ state: 'attached' });
   await expect(page.locator('.term .xterm-rows')).toContainText(/[$#%>]/);
-  await page.keyboard.type('echo term-$((40+2)); pwd\n');
+  await page.keyboard.type('echo term-$((40+2)); pwd');
+  await expect(page.locator('.term .xterm-rows')).toContainText('pwd');
+  await page.keyboard.press('Enter');
   await expect(page.locator('.term')).toContainText('term-42');
   await expect(page.locator('.term')).toContainText('demo-app');
 
